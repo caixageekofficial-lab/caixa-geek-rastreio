@@ -65,8 +65,11 @@ A Vercel mostra o registro DNS que precisa ser criado onde o domínio foi compra
 1. Acesse `/painel` e entre com o e-mail e a senha da equipe.
 2. **Novo pedido:** nome do cliente + produto → **Gerar código** → **Salvar pedido**.
    Copie o código e mande para o cliente.
-3. **Atualizar localização:** na lista, clique no botão do pedido, escolha o que aconteceu,
-   a cidade/UF, confira a data e hora e clique em **Publicar atualização**.
+   O sistema já publica sozinho a primeira atualização: "Seu pedido foi criado".
+3. **Atualizar rastreio:** na lista, clique no botão do pedido e escolha uma das mensagens
+   prontas (preparação, transporte, entrega). Se ela tiver [cidade], preencha cidade e UF.
+   O texto pode ser editado, e também dá para **escrever outra mensagem** do zero.
+   A data e a hora já vêm com o momento atual. Clique em **Publicar atualização**.
    A caixa roxa à direita mostra como o cliente vai ver.
 4. Errou? Na mesma tela, em **Já publicado**, clique em **Apagar** na linha errada.
 
@@ -83,5 +86,6 @@ npm run dev                  # http://localhost:3000
 - `app/painel/`: painel. Ações no servidor em `app/painel/actions.ts`.
 - `proxy.ts`: renova o login e protege `/painel`.
 - `supabase/schema.sql`: tabelas, regras de segurança (RLS) e funções.
+- `lib/status.ts`: lista de mensagens prontas e as 5 etapas da barra (edite aqui para mudar os textos).
 - `lib/codigo.ts`: código `BR` + 8 números aleatórios + 1 dígito verificador + `CG`.
 - Links da loja e do atendimento: `lib/config.ts`.

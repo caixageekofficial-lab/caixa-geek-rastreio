@@ -19,19 +19,42 @@ create table if not exists public.pedidos (
   criado_em  timestamptz not null default now()
 );
 
--- 3) Eventos (cada atualização de localização) ---------------------------
+-- 3) Eventos (cada atualização do rastreio) ------------------------------
+--   mensagem: o texto que o cliente lê
+--   etapa: 0 Pedido criado, 1 Em preparação, 2 Em trânsito,
+--          3 Saiu para entrega, 4 Entregue (controla a barra de progresso)
 create table if not exists public.eventos (
   id           uuid primary key default gen_random_uuid(),
   pedido_id    uuid not null references public.pedidos(id) on delete cascade,
-  status       text not null check (status in (
-                 'Pedido confirmado', 'Postado', 'Em trânsito',
-                 'Chegou na unidade de entrega', 'Saiu para entrega',
-                 'Entrega não realizada', 'Entregue')),
-  local        text not null,
+  mensagem     text not null check (length(trim(mensagem)) > 0),
+  etapa        smallint not null default 0 check (etapa between 0 and 4),
   nota         text,
   ocorrido_em  timestamptz not null default now(),
   criado_em    timestamptz not null default now()
 );
+
+-- Ajuste para quem já tinha rodado a primeira versão deste arquivo.
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'eventos' and column_name = 'status') then
+    alter table public.eventos drop constraint if exists eventos_status_check;
+    alter table public.eventos rename column status to mensagem;
+    alter table public.eventos add column if not exists etapa smallint not null default 0 check (etapa between 0 and 4);
+    update public.eventos set etapa = case mensagem
+      when 'Postado' then 1
+      when 'Em trânsito' then 2 when 'Chegou na unidade de entrega' then 2
+      when 'Saiu para entrega' then 3 when 'Entrega não realizada' then 3
+      when 'Entregue' then 4 else 0 end;
+  end if;
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'eventos' and column_name = 'local') then
+    -- junta o local antigo dentro da mensagem antes de apagar a coluna
+    update public.eventos set mensagem = mensagem || ': ' || local where coalesce(local, '') <> '';
+    alter table public.eventos drop column local;
+  end if;
+end $$;
+
 create index if not exists eventos_pedido_idx on public.eventos (pedido_id, ocorrido_em desc);
 
 -- 4) Regras de segurança --------------------------------------------------
@@ -76,7 +99,7 @@ as $$
     'cliente', regexp_replace(trim(p.cliente), '^(\S+).*\s(\S)\S*$', '\1 \2.'),
     'eventos', coalesce((
       select json_agg(json_build_object(
-               'status', e.status, 'local', e.local,
+               'mensagem', e.mensagem, 'etapa', e.etapa,
                'nota', e.nota, 'ocorrido_em', e.ocorrido_em)
              order by e.ocorrido_em desc, e.criado_em desc)
       from public.eventos e where e.pedido_id = p.id

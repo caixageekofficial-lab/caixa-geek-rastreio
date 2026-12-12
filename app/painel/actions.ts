@@ -4,9 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { codigoValido } from "@/lib/codigo";
-import { LOCAL_LOJA } from "@/lib/config";
 import { paraTimestamp } from "@/lib/datas";
-import { OPCOES_STATUS, STATUS_INICIAL } from "@/lib/status";
+import { MENSAGEM_INICIAL } from "@/lib/status";
 
 export type Estado = { erro?: string };
 
@@ -64,13 +63,12 @@ export async function criarPedido(_: Estado, form: FormData): Promise<Estado> {
     .select("id")
     .single();
   if (error) {
-    if (error.code === "23505") return { erro: "Esse código já existe. Clique em Gerar outro e salve de novo." };
+    if (error.code === "23505")
+      return { erro: "Esse código já existe. Clique em Gerar outro e salve de novo." };
     return { erro: "Não foi possível salvar. Tente de novo." };
   }
 
-  await supabase
-    .from("eventos")
-    .insert({ pedido_id: pedido.id, status: STATUS_INICIAL, local: LOCAL_LOJA });
+  await supabase.from("eventos").insert({ pedido_id: pedido.id, mensagem: MENSAGEM_INICIAL, etapa: 0 });
 
   revalidatePath("/painel");
   const aviso = `Pedido de ${cliente} criado. Código ${codigo} pronto para enviar ao cliente.`;
@@ -86,20 +84,13 @@ export async function excluirPedido(form: FormData) {
   redirect(`/painel?aviso=${encodeURIComponent(`Pedido de ${cliente} excluído.`)}`);
 }
 
-/* ---------------- Atualizações de localização ---------------- */
-
-function cidadeUf(cidade: string, uf: string) {
-  return `${cidade}/${uf.toUpperCase()}`;
-}
+/* ---------------- Atualizações do rastreio ---------------- */
 
 export async function publicarEvento(_: Estado, form: FormData): Promise<Estado> {
   const supabase = await exigirAdmin();
   const pedidoId = texto(form, "pedido_id");
-  const status = texto(form, "status");
-  const cidade = texto(form, "cidade");
-  const uf = texto(form, "uf");
-  const destCidade = texto(form, "dest_cidade");
-  const destUf = texto(form, "dest_uf");
+  const mensagem = texto(form, "mensagem").replace(/\s+/g, " ");
+  const etapa = Number(texto(form, "etapa"));
   const nota = texto(form, "nota");
   let quando = paraTimestamp(texto(form, "data"), texto(form, "hora"));
   // O formulário só tem minutos. Se a pessoa deixou "agora", usamos a hora exata,
@@ -108,30 +99,26 @@ export async function publicarEvento(_: Estado, form: FormData): Promise<Estado>
     quando = new Date().toISOString();
   }
 
-  if (!OPCOES_STATUS.some((o) => o.nome === status)) return { erro: "Escolha o que aconteceu com o pedido." };
-  const emTransito = status === "Em trânsito";
-  if (!cidade || uf.length !== 2 || (emTransito && (!destCidade || destUf.length !== 2)))
-    return { erro: "Falta a cidade e a UF (2 letras) para publicar." };
+  if (!mensagem) return { erro: "Escolha uma mensagem pronta ou escreva a sua." };
+  if (mensagem.includes("{cidade}")) return { erro: "Falta preencher a cidade e a UF." };
+  if (mensagem.length > 300) return { erro: "A mensagem está muito longa (máximo 300 letras)." };
+  if (!Number.isInteger(etapa) || etapa < 0 || etapa > 4) return { erro: "Escolha a etapa da barra." };
   if (!quando) return { erro: "Confira a data e a hora." };
-
-  const local = emTransito
-    ? `De ${cidadeUf(cidade, uf)} para ${cidadeUf(destCidade, destUf)}`
-    : cidadeUf(cidade, uf);
 
   const { data: pedido } = await supabase.from("pedidos").select("cliente").eq("id", pedidoId).single();
   if (!pedido) return { erro: "Pedido não encontrado." };
 
   const { error } = await supabase.from("eventos").insert({
     pedido_id: pedidoId,
-    status,
-    local,
+    mensagem,
+    etapa,
     nota: nota || null,
     ocorrido_em: quando,
   });
   if (error) return { erro: "Não foi possível publicar. Tente de novo." };
 
   revalidatePath("/painel");
-  const aviso = `Atualização publicada no rastreio de ${pedido.cliente}: ${status}.`;
+  const aviso = `Atualização publicada no rastreio de ${pedido.cliente}: “${mensagem}”`;
   redirect(`/painel?aviso=${encodeURIComponent(aviso)}`);
 }
 

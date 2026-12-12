@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { dataHora } from "@/lib/datas";
 import { ListaPedidos, type Linha } from "./lista";
 
-type EventoBd = { status: string; local: string; ocorrido_em: string; criado_em: string };
+type EventoBd = { mensagem: string; etapa: number; ocorrido_em: string; criado_em: string };
 type PedidoBd = {
   id: string;
   cliente: string;
@@ -19,7 +19,7 @@ export default async function PedidosPage({ searchParams }: PageProps<"/painel">
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("pedidos")
-    .select("id, cliente, produto, codigo, criado_em, eventos(status, local, ocorrido_em, criado_em)")
+    .select("id, cliente, produto, codigo, criado_em, eventos(mensagem, etapa, ocorrido_em, criado_em)")
     .order("criado_em", { ascending: false });
 
   const linhas: Linha[] = ((data ?? []) as PedidoBd[]).map((p) => {
@@ -31,9 +31,9 @@ export default async function PedidosPage({ searchParams }: PageProps<"/painel">
       cliente: p.cliente,
       produto: p.produto,
       codigo: p.codigo,
-      status: ult?.status ?? "Pedido confirmado",
+      etapa: ult?.etapa ?? 0,
       quando: ult ? dataHora(ult.ocorrido_em) : "",
-      onde: ult?.local ?? "",
+      mensagem: ult?.mensagem ?? "",
     };
   });
 

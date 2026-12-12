@@ -3,23 +3,26 @@ import { notFound } from "next/navigation";
 import { BotaoConfirmar } from "@/components/botao-confirmar";
 import { createClient } from "@/lib/supabase/server";
 import { agoraParaFormulario, dataHora } from "@/lib/datas";
+import { nomeEtapa } from "@/lib/status";
 import { apagarEvento, excluirPedido } from "../../../actions";
 import { AtualizarForm } from "./form";
 
 type EventoBd = {
   id: string;
-  status: string;
-  local: string;
+  mensagem: string;
+  etapa: number;
   nota: string | null;
   ocorrido_em: string;
   criado_em: string;
 };
 
-/** Tenta descobrir a cidade atual a partir do último local publicado. */
-function cidadeAtual(local: string | undefined) {
-  if (!local) return { cidade: "", uf: "" };
-  const m = local.match(/para (.+)\/(\w\w)$/) || local.match(/^(.+)\/(\w\w)$/);
-  return m ? { cidade: m[1], uf: m[2] } : { cidade: "", uf: "" };
+/** Tenta descobrir a última cidade usada, procurando "Cidade - UF" nas mensagens. */
+function ultimaCidade(eventos: EventoBd[]) {
+  for (const ev of eventos) {
+    const m = ev.mensagem.match(/(?:: |centro de |em )([^:,.]+?) - ([A-Z]{2})\b/);
+    if (m) return { cidade: m[1].trim(), uf: m[2] };
+  }
+  return { cidade: "", uf: "" };
 }
 
 export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[id]">) {
@@ -27,7 +30,7 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
   const supabase = await createClient();
   const { data: pedido } = await supabase
     .from("pedidos")
-    .select("id, cliente, produto, codigo, eventos(id, status, local, nota, ocorrido_em, criado_em)")
+    .select("id, cliente, produto, codigo, eventos(id, mensagem, etapa, nota, ocorrido_em, criado_em)")
     .eq("id", id)
     .maybeSingle();
   if (!pedido) notFound();
@@ -35,7 +38,7 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
   const eventos = [...(pedido.eventos as EventoBd[])].sort(
     (a, b) => b.ocorrido_em.localeCompare(a.ocorrido_em) || b.criado_em.localeCompare(a.criado_em),
   );
-  const atual = cidadeAtual(eventos[0]?.local);
+  const atual = ultimaCidade(eventos);
   const agora = agoraParaFormulario();
 
   return (
@@ -44,7 +47,7 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
         ← Voltar para pedidos
       </Link>
       <div>
-        <h1 className="painel-h1">Atualizar localização</h1>
+        <h1 className="painel-h1">Atualizar rastreio</h1>
         <p className="painel-sub" style={{ fontSize: 16, marginTop: 6 }}>
           {pedido.cliente} · {pedido.produto} ·{" "}
           <span className="mono" style={{ color: "#1E1E1E" }}>
@@ -54,6 +57,7 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
       </div>
       <AtualizarForm
         pedidoId={pedido.id}
+        etapaAtual={eventos[0]?.etapa ?? 0}
         cidadeInicial={atual.cidade}
         ufInicial={atual.uf}
         dataInicial={agora.data}
@@ -68,9 +72,9 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
               {eventos.map((ev) => (
                 <div className="publicado-item" key={ev.id}>
                   <div>
-                    <strong>{ev.status}</strong>
+                    <strong>{ev.mensagem}</strong>
                     <span>
-                      {dataHora(ev.ocorrido_em)} · {ev.local}
+                      {dataHora(ev.ocorrido_em)} · {nomeEtapa(ev.etapa)}
                     </span>
                   </div>
                   <form action={apagarEvento}>
@@ -78,7 +82,7 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
                     <input type="hidden" name="pedido_id" value={pedido.id} />
                     <BotaoConfirmar
                       className="link-texto"
-                      pergunta={`Apagar a atualização "${ev.status}"? O cliente deixa de ver essa linha.`}
+                      pergunta={`Apagar a atualização "${ev.mensagem}"? O cliente deixa de ver essa linha.`}
                     >
                       Apagar
                     </BotaoConfirmar>

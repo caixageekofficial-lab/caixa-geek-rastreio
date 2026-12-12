@@ -1,11 +1,11 @@
-import { IconeCaminhao, IconeLocal, IconeLupa } from "@/components/icones";
+import { IconeCaminhao, IconeLupa } from "@/components/icones";
 import { ATENDIMENTO_URL, LOJA_URL } from "@/lib/config";
 import { codigoValido, normalizarCodigo } from "@/lib/codigo";
 import { diaMes, dataHora, hora } from "@/lib/datas";
-import { ETAPAS, etapaDoStatus } from "@/lib/status";
+import { ETAPAS, nomeEtapa } from "@/lib/status";
 import { createClient } from "@/lib/supabase/server";
 
-type Evento = { status: string; local: string; nota: string | null; ocorrido_em: string };
+type Evento = { mensagem: string; etapa: number; nota: string | null; ocorrido_em: string };
 type Rastreio = { codigo: string; produto: string; cliente: string; eventos: Evento[] };
 
 async function buscar(codigo: string): Promise<Rastreio | null> {
@@ -111,14 +111,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
 function Resultado({ pedido }: { pedido: Rastreio }) {
   const ultimo = pedido.eventos[0];
-  const status = ultimo?.status ?? "Pedido confirmado";
-  const atual = etapaDoStatus(status);
-  const classeSelo =
-    status === "Entrega não realizada"
-      ? "selo-status alerta"
-      : status === "Entregue"
-        ? "selo-status ok"
-        : "selo-status";
+  const atual = ultimo?.etapa ?? 0;
+  const status = nomeEtapa(atual);
+  const classeSelo = atual === 4 ? "selo-status ok" : "selo-status";
 
   return (
     <div className="pilha">
@@ -171,11 +166,7 @@ function Resultado({ pedido }: { pedido: Rastreio }) {
                 <span className="evento-linha" />
               </div>
               <div className="evento-corpo">
-                <span className="evento-titulo">{ev.status}</span>
-                <span className="evento-local">
-                  <IconeLocal />
-                  {ev.local}
-                </span>
+                <span className="evento-titulo">{ev.mensagem}</span>
                 {ev.nota && <span className="evento-nota">{ev.nota}</span>}
               </div>
             </li>

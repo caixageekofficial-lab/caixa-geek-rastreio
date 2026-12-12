@@ -415,11 +415,13 @@ a:hover {
   gap: 4px;
 }
 .evento-titulo {
-  font-weight: 700;
+  font-weight: 500;
   font-size: 16px;
-  color: #1e1e1e;
+  line-height: 1.35;
+  color: #2e2e33;
 }
 .evento:first-child .evento-titulo {
+  font-weight: 700;
   color: #742ede;
 }
 .evento-local {
@@ -947,4 +949,35 @@ textarea.campo-texto {
   font-size: 14px;
   font-weight: 700;
   color: #2e2e33;
+}
+
+/* mensagens prontas */
+.grupo-modelos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.grupo-nome {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b6b75;
+}
+.opcao-texto {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: #1e1e1e;
+}
+.opcao-livre {
+  border-style: dashed;
+}
+select.campo-texto {
+  cursor: pointer;
+}
+.cel-onde {
+  display: inline-block;
+  max-width: 300px;
 }

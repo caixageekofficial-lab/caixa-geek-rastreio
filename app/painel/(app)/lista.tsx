@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CORES_STATUS } from "@/lib/status";
+import { CORES_ETAPA, nomeEtapa } from "@/lib/status";
 
 export type Linha = {
   id: string;
   cliente: string;
   produto: string;
   codigo: string;
-  status: string;
+  etapa: number;
   quando: string;
-  onde: string;
+  mensagem: string;
 };
 
 export function ListaPedidos({ linhas }: { linhas: Linha[] }) {
@@ -59,7 +59,7 @@ export function ListaPedidos({ linhas }: { linhas: Linha[] }) {
             </thead>
             <tbody>
               {visiveis.map((p) => {
-                const [fundo, cor] = CORES_STATUS[p.status] ?? CORES_STATUS["Postado"];
+                const [fundo, cor] = CORES_ETAPA[p.etapa] ?? CORES_ETAPA[0];
                 return (
                   <tr key={p.id}>
                     <td className="cel-cliente">{p.cliente}</td>
@@ -67,17 +67,17 @@ export function ListaPedidos({ linhas }: { linhas: Linha[] }) {
                     <td className="cel-codigo mono">{p.codigo}</td>
                     <td>
                       <span className="chip" style={{ background: fundo, color: cor }}>
-                        {p.status}
+                        {nomeEtapa(p.etapa)}
                       </span>
                     </td>
                     <td>
                       {p.quando}
                       <br />
-                      <span className="cel-onde">{p.onde}</span>
+                      <span className="cel-onde">{p.mensagem}</span>
                     </td>
                     <td className="cel-acao">
                       <Link href={`/painel/pedido/${p.id}`} className="btn-contorno btn-pequeno">
-                        Atualizar localização
+                        Atualizar rastreio
                       </Link>
                     </td>
                   </tr>
