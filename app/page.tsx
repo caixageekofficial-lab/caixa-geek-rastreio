@@ -9,6 +9,14 @@ import { createClient } from "@/lib/supabase/server";
 type Evento = { mensagem: string; etapa: number; nota: string | null; ocorrido_em: string };
 type Rastreio = { codigo: string; produto: string; cliente: string; eventos: Evento[] };
 
+/** Só a primeira palavra do nome, sem pontuação solta. Ex.: "Dhébora (Grey's)" vira "Dhébora". */
+function primeiroNome(nome: string) {
+  return nome
+    .trim()
+    .split(/\s+/)[0]
+    .replace(/[^\p{L}\p{M}'-]+$/u, "");
+}
+
 async function buscar(codigo: string): Promise<Rastreio | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("rastrear", { p_codigo: codigo });
@@ -96,7 +104,7 @@ function Resultado({ pedido }: { pedido: Rastreio }) {
             <span className="rotulo-caps">Código de rastreio</span>
             <span className="resumo-codigo mono">{pedido.codigo}</span>
             <span className="resumo-sub">
-              {pedido.produto} | Pedido de {pedido.cliente}
+              {pedido.produto} | Pedido de {primeiroNome(pedido.cliente)}
             </span>
           </div>
           <div className="resumo-col resumo-col-dir">
