@@ -1,4 +1,4 @@
-# CaixaGeek · Site de rastreio
+# CaixaGeek | Site de rastreio
 
 Site onde o cliente digita o código (ex.: `BR482915732CG`) e vê onde está o pedido,
 e um **painel da equipe** (`/painel`) para cadastrar pedidos e publicar cada atualização
@@ -88,4 +88,5 @@ npm run dev                  # http://localhost:3000
 - `supabase/schema.sql`: tabelas, regras de segurança (RLS) e funções.
 - `lib/status.ts`: lista de mensagens prontas e as 5 etapas da barra (edite aqui para mudar os textos).
 - `lib/codigo.ts`: código `BR` + 8 números aleatórios + 1 dígito verificador + `CG`.
-- Links da loja e do atendimento: `lib/config.ts`.
+- Link da loja e contatos da Central de Atendimento (`/atendimento`): `lib/config.ts`.
+- `supabase/correcoes/`: comandos para rodar uma vez em bancos já criados.

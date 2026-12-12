@@ -49,7 +49,7 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
       <div>
         <h1 className="painel-h1">Atualizar rastreio</h1>
         <p className="painel-sub" style={{ fontSize: 16, marginTop: 6 }}>
-          {pedido.cliente} · {pedido.produto} ·{" "}
+          {pedido.cliente} | {pedido.produto} |{" "}
           <span className="mono" style={{ color: "#1E1E1E" }}>
             {pedido.codigo}
           </span>
@@ -74,7 +74,7 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
                   <div>
                     <strong>{ev.mensagem}</strong>
                     <span>
-                      {dataHora(ev.ocorrido_em)} · {nomeEtapa(ev.etapa)}
+                      {dataHora(ev.ocorrido_em)} | {nomeEtapa(ev.etapa)}
                     </span>
                   </div>
                   <form action={apagarEvento}>

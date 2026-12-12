@@ -981,3 +981,46 @@ select.campo-texto {
   display: inline-block;
   max-width: 300px;
 }
+
+/* central de atendimento */
+.contatos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.contato {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.contato-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #1e1e1e;
+}
+.contato-titulo svg {
+  color: #742ede;
+}
+.contato-valor {
+  font-size: 18px;
+  font-weight: 500;
+  color: #1e1e1e;
+}
+.contato-horario {
+  font-size: 15px;
+  color: #4a4a52;
+}
+.contato .btn,
+.contato .btn-contorno {
+  margin-top: auto;
+}
+.btn.btn-pequeno {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+}

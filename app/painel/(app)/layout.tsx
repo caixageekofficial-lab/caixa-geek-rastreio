@@ -16,7 +16,7 @@ export default async function PainelLayout({ children }: LayoutProps<"/painel">)
 
   return (
     <div className="pagina">
-      <div className="faixa-roxa">Painel interno · só a equipe vê esta área</div>
+      <div className="faixa-roxa">Painel interno, só a equipe vê esta área</div>
       <header className="topo painel-topo">
         <div className="container topo-conteudo">
           <a href="/painel" className="topo-logo">

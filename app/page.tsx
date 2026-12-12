@@ -1,5 +1,6 @@
 import { IconeCaminhao, IconeLupa } from "@/components/icones";
-import { ATENDIMENTO_URL, LOJA_URL } from "@/lib/config";
+import Link from "next/link";
+import { Rodape, Topo } from "@/components/site";
 import { codigoValido, normalizarCodigo } from "@/lib/codigo";
 import { diaMes, dataHora, hora } from "@/lib/datas";
 import { ETAPAS, nomeEtapa } from "@/lib/status";
@@ -30,7 +31,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         pedido = await buscar(codigo);
         if (!pedido)
           erro =
-            "Não encontramos esse código. Confira se digitou igual ao e-mail. Se acabou de comprar, o rastreio pode levar até 2 dias úteis para aparecer.";
+            "Não encontramos esse código. Confira se digitou igual ao que enviamos. Se acabou de comprar, o rastreio pode levar até 2 dias úteis para aparecer.";
       } catch {
         erro = "O rastreio está fora do ar por um instante. Tente de novo em alguns minutos.";
       }
@@ -39,33 +40,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="pagina">
-      <div className="faixa-roxa">Rastreio oficial dos pedidos CaixaGeek</div>
-
-      <header className="topo">
-        <div className="container topo-conteudo">
-          <a href="/" className="topo-logo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.webp" alt="CaixaGeek" width={108} height={60} />
-          </a>
-          <nav className="topo-links" aria-label="Links da loja">
-            <a href={ATENDIMENTO_URL} className="topo-link">
-              Central de
-              <br />
-              <b>Atendimento</b>
-            </a>
-            <a href={LOJA_URL} className="topo-link">
-              Voltar para
-              <br />
-              <b>a loja</b>
-            </a>
-          </nav>
-        </div>
-      </header>
+      <Topo />
 
       <section className="busca">
         <div className="container busca-conteudo">
           <h1>Rastreie seu pedido</h1>
-          <p>Digite o código que enviamos no seu e-mail. Ele começa com BR e termina com CG.</p>
+          <p>Digite o código de rastreio que enviamos para você. Ele começa com BR e termina com CG.</p>
           <form className="busca-form" action="/" method="get" role="search">
             <label htmlFor="codigo" className="sr-only">
               Código de rastreio
@@ -97,14 +77,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       <main className="container conteudo">{pedido ? <Resultado pedido={pedido} /> : <Dicas />}</main>
 
-      <footer className="rodape">
-        <div className="container rodape-conteudo">
-          <span>CaixaGeek · Colecionáveis e cultura pop</span>
-          <span>
-            Dúvidas sobre a entrega? <a href={ATENDIMENTO_URL}>Fale com a gente</a>
-          </span>
-        </div>
-      </footer>
+      <Rodape />
     </div>
   );
 }
@@ -123,7 +96,7 @@ function Resultado({ pedido }: { pedido: Rastreio }) {
             <span className="rotulo-caps">Código de rastreio</span>
             <span className="resumo-codigo mono">{pedido.codigo}</span>
             <span className="resumo-sub">
-              {pedido.produto} · Pedido de {pedido.cliente}
+              {pedido.produto} | Pedido de {pedido.cliente}
             </span>
           </div>
           <div className="resumo-col resumo-col-dir">
@@ -182,7 +155,9 @@ function Dicas() {
     <div className="dicas">
       <div className="cartao dica">
         <strong>Onde acho o código?</strong>
-        <span>No e-mail de confirmação de envio da CaixaGeek.</span>
+        <span>
+          Enviamos pelo mesmo canal em que você falou com a gente, como WhatsApp, e-mail ou redes sociais.
+        </span>
       </div>
       <div className="cartao dica">
         <strong>Ainda sem atualização?</strong>
@@ -190,7 +165,7 @@ function Dicas() {
       </div>
       <div className="cartao dica">
         <strong>Precisa de ajuda?</strong>
-        <a href={ATENDIMENTO_URL}>Fale com o atendimento</a>
+        <Link href="/atendimento">Fale com o atendimento</Link>
       </div>
     </div>
   );
