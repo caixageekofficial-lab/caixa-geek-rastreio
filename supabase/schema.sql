@@ -83,6 +83,15 @@ drop policy if exists "admins gerenciam eventos" on public.eventos;
 create policy "admins gerenciam eventos" on public.eventos
   for all to authenticated
   using (public.eh_admin()) with check (public.eh_admin());
+-- Permissões de acesso pela API do site.
+-- Projetos novos do Supabase não liberam mais as tabelas sozinhos, então
+-- liberamos aqui: só usuários logados (e, pelas regras acima, só admins)
+-- mexem em pedidos e eventos. Visitantes não têm acesso direto a nada.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.pedidos, public.eventos to authenticated;
+revoke all on public.pedidos, public.eventos, public.admins from anon;
+revoke all on public.admins from authenticated;
+
 -- A tabela "admins" fica sem regras: ninguém lê ou muda ela pelo site,
 -- só aqui pelo painel do Supabase.
 
