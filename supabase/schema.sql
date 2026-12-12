@@ -97,7 +97,7 @@ revoke all on public.admins from authenticated;
 
 -- 5) Consulta pública do rastreio -----------------------------------------
 -- O cliente só consegue ver UM pedido, e só se souber o código exato.
--- O nome aparece abreviado (ex.: "Mariana S.").
+-- Do nome, só aparece a primeira palavra (ex.: "Mariana").
 create or replace function public.rastrear(p_codigo text)
 returns json
 language sql stable security definer set search_path = ''
@@ -105,7 +105,7 @@ as $$
   select json_build_object(
     'codigo',  p.codigo,
     'produto', p.produto,
-    'cliente', regexp_replace(trim(p.cliente), '^(\S+).*\s(\S)\S*$', '\1 \2.'),
+    'cliente', split_part(trim(p.cliente), ' ', 1),
     'eventos', coalesce((
       select json_agg(json_build_object(
                'mensagem', e.mensagem, 'etapa', e.etapa,

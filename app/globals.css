@@ -1024,3 +1024,156 @@ select.campo-texto {
   padding: 0 16px;
   font-size: 13px;
 }
+
+/* ============ Celular ============ */
+.ancora {
+  display: block;
+  scroll-margin-top: 16px;
+}
+@media (max-width: 720px) {
+  .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .topo-conteudo {
+    flex-wrap: nowrap;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .topo-logo img,
+  .painel-topo .topo-logo img {
+    height: 44px;
+  }
+  .topo-links {
+    gap: 16px;
+    flex-wrap: nowrap;
+  }
+  .topo-link {
+    font-size: 13px;
+  }
+  .painel-usuario {
+    gap: 12px;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .painel-usuario span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .busca-conteudo {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+  .busca h1 {
+    font-size: 24px;
+  }
+  .busca p {
+    font-size: 15px;
+  }
+  .busca-form .btn-busca {
+    flex: 1 1 100%;
+  }
+  .conteudo {
+    padding-top: 20px;
+    padding-bottom: 40px;
+  }
+  .cartao-pad,
+  .atualizar-form {
+    padding: 18px;
+  }
+  .resumo-topo,
+  .etapas {
+    padding: 18px;
+  }
+  .resumo-codigo {
+    font-size: 21px;
+  }
+  .painel-cabecalho h1,
+  .painel-h1 {
+    font-size: 24px;
+  }
+  .painel-cabecalho .btn {
+    width: 100%;
+  }
+  .acoes > *,
+  .codigo-linha .btn,
+  .codigo-linha .btn-contorno {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .codigo-caixa {
+    flex-basis: 100%;
+    font-size: 18px;
+  }
+  .opcoes {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .opcao {
+    padding: 10px 12px;
+  }
+  .cidade {
+    flex: 1 1 140px;
+  }
+  .uf {
+    width: 72px;
+  }
+  .contato-valor {
+    word-break: break-word;
+  }
+
+  /* lista de pedidos vira cartões */
+  .tabela-caixa {
+    background: transparent;
+    border: 0;
+    overflow: visible;
+  }
+  .tabela {
+    min-width: 0;
+  }
+  .tabela thead {
+    display: none;
+  }
+  .tabela,
+  .tabela tbody {
+    display: block;
+  }
+  .tabela tr {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid #e2e2e6;
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .tabela td {
+    padding: 0;
+    border: 0 !important;
+  }
+  .tabela td[data-rotulo="Produto"],
+  .tabela td[data-rotulo="Código"],
+  .tabela td[data-rotulo="Última atualização"] {
+    font-size: 14px;
+  }
+  .tabela td[data-rotulo="Última atualização"]::before {
+    content: "Atualizado em ";
+    color: #6b6b75;
+  }
+  .tabela .cel-cliente {
+    font-size: 16px;
+  }
+  .tabela .cel-acao {
+    text-align: left;
+    padding-top: 6px;
+  }
+  .tabela .cel-acao .btn-contorno {
+    width: 100%;
+    justify-content: center;
+  }
+  .cel-onde {
+    max-width: none;
+  }
+}

@@ -82,7 +82,7 @@ npm run dev                  # http://localhost:3000
 ```
 
 - `app/page.tsx`: página pública. Usa a função `rastrear()` do banco, que devolve um único
-  pedido pelo código e com o nome abreviado (o público não consegue listar pedidos).
+  pedido pelo código e só com o primeiro nome do cliente (o público não consegue listar pedidos).
 - `app/painel/`: painel. Ações no servidor em `app/painel/actions.ts`.
 - `proxy.ts`: renova o login e protege `/painel`.
 - `supabase/schema.sql`: tabelas, regras de segurança (RLS) e funções.

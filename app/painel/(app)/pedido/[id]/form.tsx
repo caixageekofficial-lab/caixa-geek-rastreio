@@ -58,6 +58,12 @@ export function AtualizarForm({
     setTextoEditado(id === LIVRE ? "" : null);
     const m = MODELOS.find((x) => x.id === id);
     setEtapa(m ? m.etapa : etapaAtual);
+    // No celular a lista é comprida: leva a pessoa direto para o próximo passo.
+    if (window.innerWidth < 760) {
+      requestAnimationFrame(() =>
+        document.getElementById("depois-da-escolha")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+    }
   }
 
   return (
@@ -108,6 +114,7 @@ export function AtualizarForm({
 
         {escolha && (
           <>
+            <span id="depois-da-escolha" className="ancora" aria-hidden="true" />
             {pedeCidade && (
               <div className="campo" style={{ gap: 8 }}>
                 <span className="campo-rotulo">2. Qual cidade?</span>
