@@ -67,11 +67,14 @@ A Vercel mostra o registro DNS que precisa ser criado onde o domínio foi compra
    Copie o código e mande para o cliente.
    O sistema já publica sozinho a primeira atualização: "Seu pedido foi criado".
 3. **Atualizar rastreio:** na lista, clique no botão do pedido e escolha uma das mensagens
-   prontas (preparação, transporte, entrega). Se ela tiver [cidade], preencha cidade e UF.
-   O texto pode ser editado, e também dá para **escrever outra mensagem** do zero.
-   A data e a hora já vêm com o momento atual. Clique em **Publicar atualização**.
-   A caixa roxa à direita mostra como o cliente vai ver.
-4. Errou? Na mesma tela, em **Já publicado**, clique em **Apagar** na linha errada.
+   prontas (preparação, processamento logístico, transporte, entrega). O formato padrão é
+   `[Barueri - SP] Objeto em trânsito, por favor, aguarde.`: o campo **Local** já vem com o
+   último local usado. Mensagens com [destino] pedem o destino
+   (`… em trânsito para [Pernambuco] …`). O texto pode ser editado, e também dá para
+   **escrever outra mensagem** do zero. A data e a hora já vêm com o momento atual.
+   Clique em **Publicar atualização**. A caixa roxa à direita mostra como o cliente vai ver.
+4. Errou? Na mesma tela, em **Já publicado**, clique em **Editar** para corrigir texto, etapa,
+   data, hora ou recado, ou em **Apagar** para tirar a linha.
 
 ## Para quem programa
 

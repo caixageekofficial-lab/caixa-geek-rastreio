@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BotaoConfirmar } from "@/components/botao-confirmar";
 import { createClient } from "@/lib/supabase/server";
-import { agoraParaFormulario, dataHora } from "@/lib/datas";
-import { nomeEtapa } from "@/lib/status";
-import { apagarEvento, excluirPedido } from "../../../actions";
+import { agoraParaFormulario, dataHora, paraFormulario } from "@/lib/datas";
+import { localDaMensagem, nomeEtapa } from "@/lib/status";
+import { excluirPedido } from "../../../actions";
+import { EventoPublicado } from "./evento-publicado";
 import { AtualizarForm } from "./form";
 
 type EventoBd = {
@@ -16,13 +17,15 @@ type EventoBd = {
   criado_em: string;
 };
 
-/** Tenta descobrir a última cidade usada, procurando "Cidade - UF" nas mensagens. */
-function ultimaCidade(eventos: EventoBd[]) {
+/** Último local usado: "[Barueri - SP] ..." ou, nas mensagens antigas, "...: Curitiba - PR". */
+function ultimoLocal(eventos: EventoBd[]) {
   for (const ev of eventos) {
-    const m = ev.mensagem.match(/(?:: |centro de |em )([^:,.]+?) - ([A-Z]{2})\b/);
-    if (m) return { cidade: m[1].trim(), uf: m[2] };
+    const novo = localDaMensagem(ev.mensagem);
+    if (novo) return novo;
+    const antigo = ev.mensagem.match(/(?:: |centro de |em )([^:,.[\]]+? - [A-Z]{2})\b/);
+    if (antigo) return antigo[1].trim();
   }
-  return { cidade: "", uf: "" };
+  return "";
 }
 
 export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[id]">) {
@@ -38,7 +41,7 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
   const eventos = [...(pedido.eventos as EventoBd[])].sort(
     (a, b) => b.ocorrido_em.localeCompare(a.ocorrido_em) || b.criado_em.localeCompare(a.criado_em),
   );
-  const atual = ultimaCidade(eventos);
+  const localAtual = ultimoLocal(eventos);
   const agora = agoraParaFormulario();
 
   return (
@@ -58,8 +61,7 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
       <AtualizarForm
         pedidoId={pedido.id}
         etapaAtual={eventos[0]?.etapa ?? 0}
-        cidadeInicial={atual.cidade}
-        ufInicial={atual.uf}
+        localInicial={localAtual}
         dataInicial={agora.data}
         horaInicial={agora.hora}
         lateral={
@@ -69,26 +71,20 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
                 Já publicado
               </span>
               {eventos.length === 0 && <span className="campo-ajuda">Nada publicado ainda.</span>}
-              {eventos.map((ev) => (
-                <div className="publicado-item" key={ev.id}>
-                  <div>
-                    <strong>{ev.mensagem}</strong>
-                    <span>
-                      {dataHora(ev.ocorrido_em)} | {nomeEtapa(ev.etapa)}
-                    </span>
-                  </div>
-                  <form action={apagarEvento}>
-                    <input type="hidden" name="id" value={ev.id} />
-                    <input type="hidden" name="pedido_id" value={pedido.id} />
-                    <BotaoConfirmar
-                      className="link-texto"
-                      pergunta={`Apagar a atualização "${ev.mensagem}"? O cliente deixa de ver essa linha.`}
-                    >
-                      Apagar
-                    </BotaoConfirmar>
-                  </form>
-                </div>
-              ))}
+              {eventos.map((ev) => {
+                const f = paraFormulario(ev.ocorrido_em);
+                return (
+                  <EventoPublicado
+                    key={`${ev.id}-${ev.mensagem}-${ev.ocorrido_em}-${ev.etapa}-${ev.nota ?? ""}`}
+                    pedidoId={pedido.id}
+                    evento={ev}
+                    quando={dataHora(ev.ocorrido_em)}
+                    nomeEtapa={nomeEtapa(ev.etapa)}
+                    data={f.data}
+                    hora={f.hora}
+                  />
+                );
+              })}
             </div>
             <form action={excluirPedido}>
               <input type="hidden" name="id" value={pedido.id} />

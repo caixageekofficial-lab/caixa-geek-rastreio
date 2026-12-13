@@ -100,7 +100,7 @@ export async function publicarEvento(_: Estado, form: FormData): Promise<Estado>
   }
 
   if (!mensagem) return { erro: "Escolha uma mensagem pronta ou escreva a sua." };
-  if (mensagem.includes("{cidade}")) return { erro: "Falta preencher a cidade e a UF." };
+  if (mensagem.includes("{destino}")) return { erro: "Falta preencher o destino." };
   if (mensagem.length > 300) return { erro: "A mensagem está muito longa (máximo 300 letras)." };
   if (!Number.isInteger(etapa) || etapa < 0 || etapa > 4) return { erro: "Escolha a etapa da barra." };
   if (!quando) return { erro: "Confira a data e a hora." };
@@ -128,4 +128,44 @@ export async function apagarEvento(form: FormData) {
   const pedidoId = texto(form, "pedido_id");
   await supabase.from("eventos").delete().eq("id", id);
   revalidatePath(`/painel/pedido/${pedidoId}`);
+}
+
+export type EstadoEdicao = { erro?: string; ok?: number };
+
+export async function editarEvento(_: EstadoEdicao, form: FormData): Promise<EstadoEdicao> {
+  const supabase = await exigirAdmin();
+  const id = texto(form, "id");
+  const pedidoId = texto(form, "pedido_id");
+  const mensagem = texto(form, "mensagem").replace(/\s+/g, " ");
+  const etapa = Number(texto(form, "etapa"));
+  const nota = texto(form, "nota");
+  const original = texto(form, "original");
+  const data = texto(form, "data");
+  const horaTxt = texto(form, "hora");
+  let quando = paraTimestamp(data, horaTxt);
+  // Se a data e a hora não mudaram, mantém o horário exato (com segundos) para não mexer na ordem.
+  if (
+    quando &&
+    original &&
+    texto(form, "data_original") === data &&
+    texto(form, "hora_original") === horaTxt
+  ) {
+    quando = original;
+  }
+
+  if (!mensagem) return { erro: "A mensagem não pode ficar vazia." };
+  if (mensagem.length > 300) return { erro: "A mensagem está muito longa (máximo 300 letras)." };
+  if (!Number.isInteger(etapa) || etapa < 0 || etapa > 4) return { erro: "Escolha a etapa da barra." };
+  if (!quando) return { erro: "Confira a data e a hora." };
+
+  const { error } = await supabase
+    .from("eventos")
+    .update({ mensagem, etapa, nota: nota || null, ocorrido_em: quando })
+    .eq("id", id)
+    .eq("pedido_id", pedidoId);
+  if (error) return { erro: "Não foi possível salvar. Tente de novo." };
+
+  revalidatePath(`/painel/pedido/${pedidoId}`);
+  revalidatePath("/painel");
+  return { ok: Date.now() };
 }
