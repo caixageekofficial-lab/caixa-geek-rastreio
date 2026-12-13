@@ -1177,3 +1177,31 @@ select.campo-texto {
     max-width: none;
   }
 }
+
+/* já publicado: editar */
+.publicado-acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.publicado-item .link-editar {
+  color: #742ede;
+}
+.publicado-nota {
+  display: block;
+  font-style: italic;
+}
+.publicado-edicao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  margin: 0 -8px 4px;
+  background: #faf7ff;
+  border: 1px solid #c9a8ff;
+  border-radius: 4px;
+}
+.publicado-edicao textarea.campo-texto {
+  height: 72px;
+}

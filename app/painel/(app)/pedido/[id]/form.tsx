@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { publicarEvento, type Estado } from "../../../actions";
-import { ETAPAS, GRUPOS, MODELOS, precisaCidade, preencherCidade } from "@/lib/status";
+import { ETAPAS, GRUPOS, MODELOS, montarMensagem, precisaDestino } from "@/lib/status";
 
 type Props = {
   pedidoId: string;
   etapaAtual: number;
-  cidadeInicial: string;
-  ufInicial: string;
+  /** Último local publicado (ex.: "Barueri - SP"), para já vir preenchido. */
+  localInicial: string;
   dataInicial: string;
   horaInicial: string;
   /** Conteúdo extra da coluna da direita (lista do que já foi publicado). */
@@ -23,24 +23,24 @@ function formatarData(iso: string) {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }
 
-/** Como o modelo aparece no botão: {cidade} vira [cidade]. */
-function rotuloModelo(texto: string) {
-  return texto.replaceAll("{cidade}", "[cidade]");
+/** Como o modelo aparece no botão: "[local] Objeto em trânsito para [destino]". */
+function rotuloModelo(m: { texto: string; comLocal: boolean }) {
+  const t = m.texto.replaceAll("{destino}", "[destino]");
+  return m.comLocal ? `[local] ${t}` : t;
 }
 
 export function AtualizarForm({
   pedidoId,
   etapaAtual,
-  cidadeInicial,
-  ufInicial,
+  localInicial,
   dataInicial,
   horaInicial,
   lateral,
 }: Props) {
   const [estado, acao, enviando] = useActionState<Estado, FormData>(publicarEvento, {});
   const [escolha, setEscolha] = useState<string>("");
-  const [cidade, setCidade] = useState(cidadeInicial);
-  const [uf, setUf] = useState(ufInicial);
+  const [local, setLocal] = useState("");
+  const [destino, setDestino] = useState("");
   const [textoEditado, setTextoEditado] = useState<string | null>(null);
   const [etapa, setEtapa] = useState(etapaAtual);
   const [data, setData] = useState(dataInicial);
@@ -49,15 +49,17 @@ export function AtualizarForm({
 
   const modelo = MODELOS.find((m) => m.id === escolha);
   const livre = escolha === LIVRE;
-  const pedeCidade = !!modelo && precisaCidade(modelo.texto);
-  // Enquanto a pessoa não mexe no texto, ele acompanha o modelo e a cidade digitada.
-  const mensagem = textoEditado ?? (modelo ? preencherCidade(modelo.texto, cidade, uf) : "");
+  const pedeDestino = !!modelo && precisaDestino(modelo.texto);
+  // Enquanto a pessoa não mexe no texto, ele acompanha o modelo, o local e o destino digitados.
+  const mensagem = textoEditado ?? (modelo ? montarMensagem(modelo.texto, local, destino) : "");
 
   function escolher(id: string) {
     setEscolha(id);
     setTextoEditado(id === LIVRE ? "" : null);
     const m = MODELOS.find((x) => x.id === id);
     setEtapa(m ? m.etapa : etapaAtual);
+    // Mensagens de transporte já vêm com o último local usado; as de preparação, sem local.
+    if (m) setLocal(m.comLocal ? local || localInicial : "");
     // No celular a lista é comprida: leva a pessoa direto para o próximo passo.
     if (window.innerWidth < 760) {
       requestAnimationFrame(() =>
@@ -81,6 +83,7 @@ export function AtualizarForm({
           {GRUPOS.map((g) => (
             <div key={g.nome} className="grupo-modelos">
               <span className="grupo-nome">{g.nome}</span>
+              {g.ajuda && <span className="campo-ajuda">{g.ajuda}</span>}
               <div className="opcoes">
                 {g.modelos.map((m) => (
                   <button
@@ -90,7 +93,7 @@ export function AtualizarForm({
                     aria-pressed={escolha === m.id}
                     onClick={() => escolher(m.id)}
                   >
-                    <span className="opcao-texto">{rotuloModelo(m.texto)}</span>
+                    <span className="opcao-texto">{rotuloModelo(m)}</span>
                   </button>
                 ))}
               </div>
@@ -115,49 +118,51 @@ export function AtualizarForm({
         {escolha && (
           <>
             <span id="depois-da-escolha" className="ancora" aria-hidden="true" />
-            {pedeCidade && (
+            {!livre && (
               <div className="campo" style={{ gap: 8 }}>
-                <span className="campo-rotulo">2. Qual cidade?</span>
+                <span className="campo-rotulo">2. Onde o pedido está?</span>
                 <span className="campo-ajuda">
-                  Entra no lugar de [cidade]. O cliente lê: “Curitiba - PR”.
+                  Aparece entre colchetes no começo. Ex.: Barueri - SP vira “[Barueri - SP] Objeto em
+                  trânsito…”. Deixe em branco para não mostrar local.
                 </span>
                 <div className="campo-linha">
                   <div className="cidade">
-                    <label htmlFor="cidade" className="campo-mini">
-                      Cidade
+                    <label htmlFor="local" className="campo-mini">
+                      Local (cidade - UF)
                     </label>
                     <input
-                      id="cidade"
+                      id="local"
                       className="campo-texto"
-                      value={cidade}
-                      onChange={(e) => setCidade(e.target.value)}
-                      placeholder="Ex.: Curitiba"
+                      value={local}
+                      onChange={(e) => setLocal(e.target.value)}
+                      placeholder="Ex.: Barueri - SP"
                     />
                   </div>
-                  <div className="uf">
-                    <label htmlFor="uf" className="campo-mini">
-                      UF
-                    </label>
-                    <input
-                      id="uf"
-                      className="campo-texto"
-                      value={uf}
-                      onChange={(e) => setUf(e.target.value.toUpperCase())}
-                      maxLength={2}
-                      placeholder="PR"
-                    />
-                  </div>
+                  {pedeDestino && (
+                    <div className="cidade">
+                      <label htmlFor="destino" className="campo-mini">
+                        Destino
+                      </label>
+                      <input
+                        id="destino"
+                        className="campo-texto"
+                        value={destino}
+                        onChange={(e) => setDestino(e.target.value)}
+                        placeholder="Ex.: Pernambuco"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             )}
 
             <div className="campo" style={{ gap: 8 }}>
               <label htmlFor="texto" className="campo-rotulo">
-                {pedeCidade ? "3." : "2."} Mensagem que o cliente vai ler
+                {livre ? "2." : "3."} Mensagem que o cliente vai ler
               </label>
               <span className="campo-ajuda">
                 {livre
-                  ? "Escreva do jeito que quiser. Ex.: Seu pedido chegou em Joinville - SC."
+                  ? "Escreva do jeito que quiser. Ex.: [Joinville - SC] Objeto recebido na unidade."
                   : "Já vem pronta. Pode editar à vontade antes de publicar."}
               </span>
               <textarea

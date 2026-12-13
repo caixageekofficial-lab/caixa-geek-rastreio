@@ -44,3 +44,9 @@ export function paraTimestamp(data: string, horaTxt: string): string | null {
   const d = new Date(`${data}T${horaTxt}:00-03:00`);
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
+
+/** Data e hora de um evento já publicado, no formato dos campos do formulário. */
+export function paraFormulario(iso: string) {
+  const p = partes(iso);
+  return { data: `${p.ano}-${p.mes}-${p.dia}`, hora: `${p.hora}:${p.min}` };
+}
