@@ -16,8 +16,11 @@ create table if not exists public.pedidos (
   cliente    text not null check (length(trim(cliente)) > 0),
   produto    text not null check (length(trim(produto)) > 0),
   codigo     text not null unique check (codigo ~ '^BR[0-9]{9}CG$'),
+  codigo_real text,  -- código real da transportadora: só a equipe vê, nunca aparece para o cliente
   criado_em  timestamptz not null default now()
 );
+-- Para quem já tinha a tabela antes do campo "código real".
+alter table public.pedidos add column if not exists codigo_real text;
 
 -- 3) Eventos (cada atualização do rastreio) ------------------------------
 --   mensagem: o texto que o cliente lê
