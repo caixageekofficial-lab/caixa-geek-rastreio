@@ -10,6 +10,7 @@ type PedidoBd = {
   cliente: string;
   produto: string;
   codigo: string;
+  codigo_real: string | null;
   criado_em: string;
   eventos: EventoBd[];
 };
@@ -19,7 +20,7 @@ export default async function PedidosPage({ searchParams }: PageProps<"/painel">
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("pedidos")
-    .select("id, cliente, produto, codigo, criado_em, eventos(mensagem, etapa, ocorrido_em, criado_em)")
+    .select("id, cliente, produto, codigo, codigo_real, criado_em, eventos(mensagem, etapa, ocorrido_em, criado_em)")
     .order("criado_em", { ascending: false });
 
   const linhas: Linha[] = ((data ?? []) as PedidoBd[]).map((p) => {
@@ -31,9 +32,11 @@ export default async function PedidosPage({ searchParams }: PageProps<"/painel">
       cliente: p.cliente,
       produto: p.produto,
       codigo: p.codigo,
+      codigoReal: p.codigo_real ?? "",
       etapa: ult?.etapa ?? 0,
       quando: ult ? dataHora(ult.ocorrido_em) : "",
       mensagem: ult?.mensagem ?? "",
+      ultimaMs: new Date(ult?.ocorrido_em ?? p.criado_em).getTime(),
     };
   });
 
@@ -60,7 +63,7 @@ export default async function PedidosPage({ searchParams }: PageProps<"/painel">
           Não foi possível carregar os pedidos. Recarregue a página.
         </p>
       ) : (
-        <ListaPedidos linhas={linhas} />
+        <ListaPedidos linhas={linhas} agora={Date.now()} />
       )}
     </div>
   );

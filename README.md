@@ -63,7 +63,8 @@ A Vercel mostra o registro DNS que precisa ser criado onde o domínio foi compra
 ## Como usar o painel
 
 1. Acesse `/painel` e entre com o e-mail e a senha da equipe.
-2. **Novo pedido:** nome do cliente + produto → **Gerar código** → **Salvar pedido**.
+2. **Novo pedido:** nome do cliente + produto (+ **código real de rastreio**, opcional, só a
+   equipe vê) → **Gerar código** → **Salvar pedido**.
    Copie o código e mande para o cliente.
    O sistema já publica sozinho a primeira atualização: "Seu pedido foi criado".
 3. **Atualizar rastreio:** na lista, clique no botão do pedido e escolha uma das mensagens
@@ -73,7 +74,15 @@ A Vercel mostra o registro DNS que precisa ser criado onde o domínio foi compra
    (`… em trânsito para [Pernambuco] …`). O texto pode ser editado, e também dá para
    **escrever outra mensagem** do zero. A data e a hora já vêm com o momento atual.
    Clique em **Publicar atualização**. A caixa roxa à direita mostra como o cliente vai ver.
-4. Errou? Na mesma tela, em **Já publicado**, clique em **Editar** para corrigir texto, etapa,
+4. **Roteiro automático até a chegada no Brasil:** na tela do pedido, abra o quadro com esse nome,
+   confira a data da compra, escolha até qual etapa ir e clique em **Montar prévia**. O painel
+   espalha as etapas de antes do Brasil (pagamento, separação, embalado, postado, consolidação,
+   embarque, em trânsito), sem local e com horários variados. Etapas com data no futuro ficam
+   desmarcadas. Confira e clique em **Lançar**. Os textos ficam em `lib/roteiro.ts`.
+5. **Lista de pedidos:** busca por cliente, produto, código ou código real; botão
+   **Sem atualização há +2 dias** mostra os pedidos parados (não entregues), mais antigos primeiro.
+   A lista mostra 20 pedidos por página.
+6. Errou? Na mesma tela, em **Já publicado**, clique em **Editar** para corrigir texto, etapa,
    data, hora ou recado, ou em **Apagar** para tirar a linha.
 
 ## Para quem programa

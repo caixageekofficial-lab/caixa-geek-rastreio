@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { BotaoConfirmar } from "@/components/botao-confirmar";
 import { createClient } from "@/lib/supabase/server";
 import { agoraParaFormulario, dataHora, paraFormulario } from "@/lib/datas";
-import { localDaMensagem, nomeEtapa } from "@/lib/status";
+import { MENSAGEM_INICIAL, localDaMensagem, nomeEtapa } from "@/lib/status";
 import { excluirPedido } from "../../../actions";
 import { EventoPublicado } from "./evento-publicado";
 import { AtualizarForm } from "./form";
+import { CodigoReal } from "./codigo-real";
+import { RoteiroAutomatico } from "./roteiro";
 
 type EventoBd = {
   id: string;
@@ -33,7 +35,7 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
   const supabase = await createClient();
   const { data: pedido } = await supabase
     .from("pedidos")
-    .select("id, cliente, produto, codigo, eventos(id, mensagem, etapa, nota, ocorrido_em, criado_em)")
+    .select("id, cliente, produto, codigo, codigo_real, criado_em, eventos(id, mensagem, etapa, nota, ocorrido_em, criado_em)")
     .eq("id", id)
     .maybeSingle();
   if (!pedido) notFound();
@@ -43,6 +45,9 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
   );
   const localAtual = ultimoLocal(eventos);
   const agora = agoraParaFormulario();
+  // Data da compra: a do "Seu pedido foi criado" (a equipe costuma ajustar para o dia da compra).
+  const criado = eventos.findLast((ev) => ev.mensagem === MENSAGEM_INICIAL);
+  const compra = paraFormulario(criado?.ocorrido_em ?? pedido.criado_em);
 
   return (
     <div className="pilha">
@@ -57,7 +62,14 @@ export default async function PedidoPage({ params }: PageProps<"/painel/pedido/[
             {pedido.codigo}
           </span>
         </p>
+        <CodigoReal pedidoId={pedido.id} codigoReal={pedido.codigo_real} />
       </div>
+      <RoteiroAutomatico
+        pedidoId={pedido.id}
+        dataInicial={compra.data}
+        horaInicial={compra.hora}
+        jaPublicadas={eventos.map((ev) => ev.mensagem)}
+      />
       <AtualizarForm
         pedidoId={pedido.id}
         etapaAtual={eventos[0]?.etapa ?? 0}

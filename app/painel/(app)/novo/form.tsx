@@ -11,6 +11,7 @@ export function NovoPedidoForm() {
   const [cliente, setCliente] = useState("");
   const [produto, setProduto] = useState("");
   const [codigo, setCodigo] = useState("");
+  const [codigoReal, setCodigoReal] = useState("");
   const [copiado, setCopiado] = useState(false);
 
   async function copiar() {
@@ -58,8 +59,30 @@ export function NovoPedidoForm() {
           required
         />
       </div>
+      <div className="campo">
+        <label htmlFor="codigo_real" className="campo-rotulo">
+          Código real de rastreio <span style={{ fontWeight: 400, color: "#6B6B75" }}>(opcional)</span>
+        </label>
+        <span className="campo-ajuda" id="ajuda-codigo-real">
+          O código da transportadora, só para a equipe conferir. O cliente nunca vê. Dá para colocar
+          depois.
+        </span>
+        <input
+          id="codigo_real"
+          name="codigo_real"
+          value={codigoReal}
+          onChange={(e) => setCodigoReal(e.target.value)}
+          className="campo-texto mono"
+          aria-describedby="ajuda-codigo-real"
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={60}
+          placeholder="Ex.: LP00123456789012"
+        />
+      </div>
       <div className="campo" style={{ gap: 8 }}>
-        <span className="campo-rotulo">Código de rastreio</span>
+        <span className="campo-rotulo">Código de rastreio CaixaGeek</span>
         <span className="campo-ajuda">
           Clique em Gerar. O sistema cria um código único que você envia para o cliente.
         </span>
